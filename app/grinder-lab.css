@@ -153,6 +153,33 @@ input:focus-visible {
   color: #111411;
 }
 
+.mode-switch button:last-child {
+  min-width: 148px;
+}
+
+.interior-button {
+  margin-top: 6px;
+  border-color: rgba(183, 222, 152, 0.16);
+}
+
+.interior-button > span:first-child {
+  color: var(--lab-accent);
+  font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+}
+
+.interior-button.active > span:first-child {
+  color: var(--lab-accent-ink);
+}
+
+.light-toggle.active {
+  color: var(--lab-accent);
+}
+
+.light-toggle.active i {
+  box-shadow: 0 0 16px rgba(183, 222, 152, 0.18);
+}
+
 .build-status {
   justify-self: end;
   display: flex;
@@ -901,6 +928,10 @@ input[type="range"]::-moz-range-thumb {
     font-size: 8px;
   }
 
+  .mode-switch button:last-child {
+    min-width: 112px;
+  }
+
   .viewer-shell {
     height: 1060px;
     min-height: 0;
@@ -912,6 +943,15 @@ input[type="range"]::-moz-range-thumb {
     left: 12px;
     width: auto;
     flex-direction: row;
+  }
+
+  .product-rail .product-button {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .interior-button {
+    margin-top: 0;
   }
 
   .rail-label,

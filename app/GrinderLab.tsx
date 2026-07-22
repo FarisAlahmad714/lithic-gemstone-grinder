@@ -18,6 +18,7 @@ type SceneState = {
   autoRotate: boolean;
   clearanceVisible: boolean;
   labelsVisible: boolean;
+  lightRig: boolean;
   palette: PaletteId;
 };
 
@@ -223,6 +224,7 @@ export default function GrinderLab() {
   const [autoRotate, setAutoRotate] = useState(false);
   const [clearanceVisible, setClearanceVisible] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
+  const [lightRig, setLightRig] = useState(false);
   const [palette, setPalette] = useState<PaletteId>("reference");
   const [loadProgress, setLoadProgress] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -236,6 +238,7 @@ export default function GrinderLab() {
     autoRotate,
     clearanceVisible,
     labelsVisible,
+    lightRig,
     palette,
   });
 
@@ -249,9 +252,10 @@ export default function GrinderLab() {
       autoRotate,
       clearanceVisible,
       labelsVisible,
+      lightRig,
       palette,
     };
-  }, [product, viewMode, assemblyOpen, exploded, rotation, autoRotate, clearanceVisible, labelsVisible, palette]);
+  }, [product, viewMode, assemblyOpen, exploded, rotation, autoRotate, clearanceVisible, labelsVisible, lightRig, palette]);
 
   const selectedProduct = PRODUCT_INFO[product];
   useEffect(() => {
@@ -318,6 +322,24 @@ export default function GrinderLab() {
     const gemLight = new THREE.PointLight(0xa8ffe8, 1900, 185, 2);
     gemLight.position.set(-38, 55, -15);
     scene.add(gemLight);
+
+    const inspectionRig = new THREE.Group();
+    const inspectionColors = [0xffffff, 0xdce9ff, 0xffead7, 0xd7fff1];
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index / 8) * Math.PI * 2;
+      const inspectionLight = new THREE.DirectionalLight(inspectionColors[index % inspectionColors.length], 0.78);
+      inspectionLight.position.set(
+        Math.cos(angle) * 92,
+        index % 2 === 0 ? 42 : 68,
+        Math.sin(angle) * 92,
+      );
+      inspectionRig.add(inspectionLight);
+    }
+    const topInspectionLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    topInspectionLight.position.set(0, 125, 0);
+    inspectionRig.add(topInspectionLight);
+    inspectionRig.visible = false;
+    scene.add(inspectionRig);
 
     const mat = new THREE.Mesh(
       new THREE.BoxGeometry(178, 2.4, 126, 1, 1, 1),
@@ -460,6 +482,9 @@ export default function GrinderLab() {
       const delta = Math.min(clock.getDelta(), 0.05);
       const state = sceneStateRef.current;
       controls.update();
+      inspectionRig.visible = state.lightRig;
+      inspectionRig.rotation.y += state.lightRig ? delta * 0.08 : 0;
+      renderer.toneMappingExposure = damp(renderer.toneMappingExposure, state.lightRig ? 1.42 : 1.15, delta, 3.5);
 
       productStage.visible = state.viewMode === "exterior";
       mechanismStage.visible = state.viewMode === "mechanism";
@@ -569,7 +594,7 @@ export default function GrinderLab() {
             Exterior
           </button>
           <button className={viewMode === "mechanism" ? "active" : ""} onClick={() => changeMode("mechanism")}>
-            Gem system
+            Gemstone interior
           </button>
         </div>
 
@@ -603,19 +628,27 @@ export default function GrinderLab() {
         )}
         {loadError && <div className="loading-panel error" role="alert">Model error: {loadError}</div>}
 
-        <nav className="product-rail" aria-label="Exterior concepts">
-          <span className="rail-label">Shell study</span>
+        <nav className="product-rail" aria-label="Product and internal design views">
+          <span className="rail-label">Design views</span>
           {PRODUCT_ENTRIES.map(([id, info]) => (
             <button
               key={id}
-              className={product === id ? "product-button active" : "product-button"}
-              onClick={() => setProduct(id)}
-              aria-pressed={product === id}
+              className={viewMode === "exterior" && product === id ? "product-button active" : "product-button"}
+              onClick={() => { setProduct(id); changeMode("exterior"); }}
+              aria-pressed={viewMode === "exterior" && product === id}
             >
               <span>{id}</span>
               <span><strong>{info.name}</strong><small>{info.geometry}</small></span>
             </button>
           ))}
+          <button
+            className={viewMode === "mechanism" ? "product-button interior-button active" : "product-button interior-button"}
+            onClick={() => changeMode("mechanism")}
+            aria-pressed={viewMode === "mechanism"}
+          >
+            <span aria-hidden="true">✦</span>
+            <span><strong>Gemstone interior</strong><small>14 intermeshing cutters</small></span>
+          </button>
         </nav>
 
         <aside className="inspector-panel">
@@ -686,6 +719,9 @@ export default function GrinderLab() {
                 <option value="glacial">Glacial spectrum</option>
               </select>
             </label>
+            <button className={lightRig ? "toggle light-toggle active" : "toggle light-toggle"} onClick={() => setLightRig((value) => !value)} aria-pressed={lightRig}>
+              <i /> 360° lights
+            </button>
             <button className={autoRotate ? "toggle active" : "toggle"} onClick={() => setAutoRotate((value) => !value)} aria-pressed={autoRotate}>
               <i /> Auto rotate
             </button>
