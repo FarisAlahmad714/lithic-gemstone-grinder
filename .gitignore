@@ -1,0 +1,49 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js / vinext
+/.next/
+/.vinext/
+/out/
+/dist/
+/.wrangler/
+/outputs/
+/work/
+
+# local environment and tooling
+.DS_Store
+*.pem
+.env*
+.vercel
+next-env.d.ts
+dev.*.log
+
+# discarded starter and patch workfiles
+/app/_sites-preview/
+/app/*.next.tsx
+/.openai/hosting.next.json
+/package.next.json
+/README.next.md
+/tests/*.next.test.mjs
+/scripts/*.patch
+/scripts/start-dev.ps1
+/.gitignore.next
+/.gitignore.final
+
+# package-manager debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
