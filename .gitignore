@@ -24,11 +24,17 @@
 
 # local environment and tooling
 .DS_Store
+Thumbs.db
 *.pem
 .env*
 .vercel
 next-env.d.ts
 dev.*.log
+
+# Python and Blender working caches
+__pycache__/
+*.py[cod]
+*.blend.lock
 
 # discarded starter and patch workfiles
 /app/_sites-preview/

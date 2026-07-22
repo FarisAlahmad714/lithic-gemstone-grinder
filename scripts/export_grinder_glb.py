@@ -3,7 +3,9 @@ import json
 import os
 
 
-OUTPUT_DIR = r"C:\Users\Faris\gemstone-grinder-threejs\public\models"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "public", "models")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
@@ -63,8 +65,9 @@ exports = [
 ]
 
 manifest_path = os.path.join(OUTPUT_DIR, "manifest.json")
+source_path = os.path.relpath(bpy.data.filepath, PROJECT_ROOT).replace(os.sep, "/")
 with open(manifest_path, "w", encoding="utf-8") as manifest_file:
-    json.dump({"source": bpy.data.filepath, "exports": exports}, manifest_file, indent=2)
+    json.dump({"source": source_path, "exports": exports}, manifest_file, indent=2)
 
 print("GRINDER_GLTF_EXPORT_BEGIN")
 print(json.dumps(exports, indent=2))

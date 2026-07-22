@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "model": "V5 restored meteorite and increased vertical depth",
+  "approved_exteriors": {
+    "C": "faceted geodesic dome",
+    "D": "organic cratered meteorite",
+    "E": "stepped monochrome monolith"
+  },
+  "gemstone_counts": {
+    "lid": 6,
+    "lower": 8
+  },
+  "radial_envelopes_mm": {
+    "lid_middle": [
+      13.886959027196859,
+      19.713040972803142
+    ],
+    "lower_inner": [
+      6.069096176248363,
+      9.442442943651253
+    ],
+    "lower_outer": [
+      21.938457143445827,
+      27.261542856554176
+    ]
+  },
+  "clearances_mm": {
+    "lower_inner_to_lid": 4.444516083545606,
+    "lid_to_lower_outer": 2.225416170642685
+  },
+  "minimum_clearance_mm": 2.225416170642685,
+  "required_clearance_mm": 1.5,
+  "axial_overlap_mm": 7.32,
+  "notes": [
+    "Envelope includes each elongated footprint's mounting skew and a 27 percent irregular growth allowance.",
+    "Physical testing remains required for torque, resin fouling, insert fracture, retention and plant flow."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "config": {
+    "outer_radius_mm": 31.5,
+    "chamber_radius_mm": 28.0,
+    "floor_to_floor_gap_mm": 11.0,
+    "required_planar_clearance_mm": 1.5,
+    "required_tip_to_floor_clearance_mm": 1.5,
+    "required_rim_clearance_mm": 0.8,
+    "rotation_samples": 720
+  },
+  "minimum_face_to_face_planar_clearance": {
+    "distance_mm": 3.4114652018783116,
+    "angle_deg": 153.5,
+    "lid_stone": "A2",
+    "lower_stone": "B6"
+  },
+  "lid_middle_band_mm": {
+    "inner": 14.232835276219564,
+    "outer": 19.16876219269257
+  },
+  "lower_inner_band_mm": {
+    "inner": 5.825495687063891,
+    "outer": 9.570195609286156
+  },
+  "lower_outer_band_mm": {
+    "inner": 22.634080498222144,
+    "outer": 26.473280416298998
+  },
+  "lid_tip_to_opposite_floor_clearance_mm": 2.0,
+  "lower_tip_to_opposite_floor_clearance_mm": 2.0,
+  "minimum_rim_clearance_mm": 1.5267195837010021,
+  "notes": [
+    "Planar test uses conservative full-footprint envelopes at every overlapping height.",
+    "Stone roots, bezels, and same-face mounts are excluded because they do not share the axial overlap zone.",
+    "Physical testing is still required for plant flow, resin buildup, fracture, wear, and torque."
+  ]
+}

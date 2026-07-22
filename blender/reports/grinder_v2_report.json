@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "model": "Gemstone Grinder V2.1 mineral-specific showcase",
+  "units": "millimetres",
+  "shared_core": {
+    "outer_diameter": 63.0,
+    "active_face_diameter": 56.4,
+    "floor_to_floor_gap": 12.0,
+    "required_lane_clearance": 1.5
+  },
+  "radial_envelopes": {
+    "lid_middle_band": {
+      "inner": 13.824620031734353,
+      "outer": 19.891519611563158
+    },
+    "lower_inner_band": {
+      "inner": 4.475974403092209,
+      "outer": 9.419720539944619
+    },
+    "lower_outer_band": {
+      "inner": 21.79487106307571,
+      "outer": 26.3555921183652
+    }
+  },
+  "lane_clearances": {
+    "lower_inner_to_lid": 4.404899491789735,
+    "lid_to_lower_outer": 1.9033514515125525
+  },
+  "minimum_lane_clearance": 1.9033514515125525,
+  "maximum_axial_overlap": 7.0,
+  "exterior_variants": [
+    "Geode",
+    "Meteorite",
+    "Monolith"
+  ],
+  "notes": [
+    "Oriented radial envelopes include tangential projection, mounting skew, and irregular growth allowance.",
+    "Tangentially elongated gems create larger visual cutters without consuming radial clearance.",
+    "Physical prototypes remain necessary for torque, herb flow, resin fouling, mount fatigue, and gemstone fracture."
+  ]
+}

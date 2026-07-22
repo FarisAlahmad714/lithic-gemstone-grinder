@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\Faris\\gemstone-grinder-blender\\gemstone_grinder_depth_refined_v5.blend",
+  "source": "blender/source/gemstone_grinder_depth_refined_v5.blend",
   "exports": [
     {
       "file": "c-geode.glb",
