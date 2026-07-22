@@ -97,7 +97,18 @@ function gemIdFromName(name: string) {
 
 function normalizedModel(root: THREE.Object3D) {
   root.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(root);
+  let bounds = new THREE.Box3().setFromObject(root);
+  const size = bounds.getSize(new THREE.Vector3());
+  const footprint = Math.max(size.x, size.z);
+
+  // Normalize every independent GLB to one product footprint so exterior and
+  // mechanism views share the same studio and camera scale.
+  if (footprint > 0) {
+    root.scale.multiplyScalar(64 / footprint);
+    root.updateMatrixWorld(true);
+    bounds = new THREE.Box3().setFromObject(root);
+  }
+
   const center = bounds.getCenter(new THREE.Vector3());
   root.position.x -= center.x;
   root.position.y -= bounds.min.y;
@@ -108,9 +119,9 @@ function normalizedModel(root: THREE.Object3D) {
 
 function styleExterior(root: THREE.Object3D, product: ProductId) {
   const productColors: Record<ProductId, number[]> = {
-    C: [0x141a1d, 0x20272a, 0x2c3436, 0x090d0f],
-    D: [0x0d1111, 0x171c1b, 0x050707],
-    E: [0x171c1f, 0x242a2d, 0x31383b, 0x050707],
+    C: [0x263034, 0x354044, 0x465155, 0x161c1e],
+    D: [0x2a302e, 0x3c4541, 0x151a18],
+    E: [0x2a3135, 0x3c4549, 0x50595c, 0x131718],
   };
 
   root.traverse((node) => {
@@ -118,16 +129,18 @@ function styleExterior(root: THREE.Object3D, product: ProductId) {
     node.castShadow = true;
     node.receiveShadow = true;
 
-    const existing = Array.isArray(node.material) ? node.material : [node.material];
-    node.material = existing.map((material, index) => {
+    const hadMaterialArray = Array.isArray(node.material);
+    const existing = hadMaterialArray ? node.material : [node.material];
+    const styled = existing.map((material, index) => {
       const reveal = /seam|reveal/i.test(node.name) || /socket|shadow/i.test(material.name);
       return new THREE.MeshStandardMaterial({
         name: material.name,
-        color: reveal ? 0x020303 : productColors[product][index % productColors[product].length],
-        metalness: product === "D" ? 0.08 : 0.36,
-        roughness: product === "D" ? 0.92 : product === "E" ? 0.48 : 0.6,
+        color: reveal ? 0x080b0b : productColors[product][index % productColors[product].length],
+        metalness: product === "D" ? 0.12 : 0.4,
+        roughness: product === "D" ? 0.78 : product === "E" ? 0.44 : 0.54,
       });
     });
+    node.material = hadMaterialArray ? styled : styled[0];
   });
 }
 
