@@ -377,10 +377,19 @@ export default function GrinderLab() {
 
     const exteriors = new Map<ProductId, THREE.Group>();
     const exteriorMovingParts = new Map<ProductId, { node: THREE.Object3D; baseY: number; factor: number }[]>();
+    const embeddedInteriors = new Map<ProductId, {
+      lower: THREE.Group;
+      lid: THREE.Group;
+      lowerY: number;
+      lidY: number;
+      reveal: number;
+    }>();
     const gemMeshes: THREE.Mesh[] = [];
     const gemAnchors = new Map<string, THREE.Object3D>();
     const lidPivot = new THREE.Group();
     const lowerPivot = new THREE.Group();
+    let mechanismLidSource: THREE.Object3D | null = null;
+    let mechanismLowerSource: THREE.Object3D | null = null;
     mechanismStage.add(lidPivot, lowerPivot);
 
     const lidGuides = new THREE.Group();
@@ -434,15 +443,47 @@ export default function GrinderLab() {
       }),
       loadScene("/models/mechanism-lid.glb").then((model) => {
         styleMechanism(model, gemMeshes);
+        mechanismLidSource = model;
         lidPivot.add(model);
       }),
       loadScene("/models/mechanism-lower.glb").then((model) => {
         styleMechanism(model, gemMeshes);
+        mechanismLowerSource = model;
         lowerPivot.add(model);
       }),
     ])
       .then(() => {
         if (cancelled) return;
+        if (!mechanismLidSource || !mechanismLowerSource) {
+          throw new Error("The embedded gemstone mechanism could not be assembled.");
+        }
+
+        const interiorScale: Record<ProductId, number> = { C: 0.72, D: 0.74, E: 0.68 };
+        const lidSeatRatio: Record<ProductId, number> = { C: 0.54, D: 0.56, E: 0.61 };
+        for (const [id, wrapper] of exteriors) {
+          const lowerCarrier = new THREE.Group();
+          const lidCarrier = new THREE.Group();
+          const lowerInsert = mechanismLowerSource.clone(true);
+          const lidInsert = mechanismLidSource.clone(true);
+          styleMechanism(lowerInsert, gemMeshes);
+          styleMechanism(lidInsert, gemMeshes);
+          lowerCarrier.add(lowerInsert);
+          lidCarrier.add(lidInsert);
+
+          const shellSize = new THREE.Box3().setFromObject(wrapper).getSize(new THREE.Vector3());
+          const lowerY = Math.max(2.4, shellSize.y * 0.085);
+          const lidY = shellSize.y * lidSeatRatio[id];
+          lowerCarrier.scale.setScalar(interiorScale[id]);
+          lidCarrier.scale.setScalar(interiorScale[id]);
+          lowerCarrier.position.y = lowerY;
+          lidCarrier.position.y = lidY;
+          lidCarrier.rotation.x = Math.PI;
+          lowerCarrier.visible = false;
+          lidCarrier.visible = false;
+          wrapper.add(lowerCarrier, lidCarrier);
+          embeddedInteriors.set(id, { lower: lowerCarrier, lid: lidCarrier, lowerY, lidY, reveal: 0 });
+        }
+
         applyGemPalette(gemMeshes, sceneStateRef.current.palette);
         lastPalette = sceneStateRef.current.palette;
 
@@ -496,10 +537,52 @@ export default function GrinderLab() {
         const rotationTarget = THREE.MathUtils.degToRad(state.rotation) + autoAngle;
         wrapper.rotation.y = damp(wrapper.rotation.y, rotationTarget, delta, 5.2);
 
-        const openLift = state.assemblyOpen ? 13 : 0;
-        const explodeLift = state.exploded * 0.25;
+        const openLift = state.assemblyOpen ? (id === "E" ? 20 : 13) : 0;
+        const explodeLift = state.exploded * (id === "E" ? 0.25 : 0.15);
         for (const part of exteriorMovingParts.get(id) ?? []) {
           part.node.position.y = damp(part.node.position.y, part.baseY + (openLift + explodeLift) * part.factor, delta);
+        }
+
+        const embedded = embeddedInteriors.get(id);
+        if (embedded) {
+          const revealTarget = state.assemblyOpen || state.exploded > 0 ? 1 : 0;
+          const explodeProgress = state.exploded / 100;
+          embedded.reveal = damp(embedded.reveal, revealTarget, delta, 8);
+          const showInterior = revealTarget > 0 || embedded.reveal > 0.12;
+          embedded.lower.visible = showInterior;
+          embedded.lid.visible = showInterior;
+
+          const lowerExplodeX = id === "E" ? 42 : 8;
+          const lowerExplodeZ = id === "E" ? 20 : 0;
+          const lidExplodeX = id === "E" ? -58 : -18;
+          const lidExplodeZ = id === "E" ? 24 : 5;
+          const monolithOpenBlend = 1 - explodeProgress;
+          const monolithOpenOnly = id === "E" && state.assemblyOpen ? monolithOpenBlend * monolithOpenBlend : 0;
+          const monolithOpenLift = id === "E" && state.assemblyOpen ? 4.5 + monolithOpenOnly * 3 : 0;
+          embedded.lower.position.x = damp(embedded.lower.position.x, explodeProgress * lowerExplodeX + monolithOpenOnly * 40, delta, 5.5);
+          embedded.lower.position.y = damp(
+            embedded.lower.position.y,
+            embedded.lowerY + monolithOpenLift + explodeProgress * (id === "E" ? 6 : 3.2),
+            delta,
+            5.5,
+          );
+          embedded.lower.position.z = damp(embedded.lower.position.z, explodeProgress * lowerExplodeZ + monolithOpenOnly * 18, delta, 5.5);
+          embedded.lid.position.x = damp(embedded.lid.position.x, explodeProgress * lidExplodeX - monolithOpenOnly * 50, delta, 5.5);
+          embedded.lid.position.y = damp(
+            embedded.lid.position.y,
+            embedded.lidY + (openLift + explodeLift) * 0.92 - explodeProgress * 4,
+            delta,
+            5.5,
+          );
+          embedded.lid.position.z = damp(embedded.lid.position.z, explodeProgress * lidExplodeZ + monolithOpenOnly * 20, delta, 5.5);
+          const lidOpenAngle = id === "E" && state.assemblyOpen ? 1.05 : Math.PI;
+          embedded.lid.rotation.x = damp(
+            embedded.lid.rotation.x,
+            THREE.MathUtils.lerp(lidOpenAngle, 0.18, explodeProgress),
+            delta,
+            5.5,
+          );
+          embedded.lid.rotation.z = damp(embedded.lid.rotation.z, explodeProgress * -0.12, delta, 5.5);
         }
       }
 
@@ -668,7 +751,7 @@ export default function GrinderLab() {
               <div><span>Vertical study</span><strong>{selectedProduct.depth}</strong></div>
               <div><span>Body logic</span><strong>{selectedProduct.geometry}</strong></div>
               <div><span>Finish</span><strong>Mineral charcoal</strong></div>
-              <div><span>Source</span><strong>Blender V5</strong></div>
+              <div><span>Interior</span><strong>Embedded 14-gem core</strong></div>
             </div>
           ) : (
             <>

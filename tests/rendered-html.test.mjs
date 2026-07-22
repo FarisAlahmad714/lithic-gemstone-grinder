@@ -35,6 +35,7 @@ test("server-renders the Lithic grinder lab", async () => {
   assert.match(html, /Meteorite/i);
   assert.match(html, /Monolith/i);
   assert.match(html, /Gemstone interior/i);
+  assert.match(html, /Embedded 14-gem core/i);
   assert.doesNotMatch(html, /Your site is taking shape|Codex is working|react-loading-skeleton/i);
 });
 
